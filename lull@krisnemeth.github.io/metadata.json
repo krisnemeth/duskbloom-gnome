@@ -3,7 +3,7 @@
   "name": "Lull",
   "description": "A quiet moment, on loop. Animated wallpapers drawn live on the graphics card: Grainient, Aurora, Orb, Blinds and more, in your own colours. Pauses itself while windows cover the screen.",
   "shell-version": ["45", "46", "47", "48", "49", "50"],
-  "url": "https://github.com/krisnemeth/lull",
+  "url": "https://github.com/krisnemeth/lull-gnome",
   "settings-schema": "org.gnome.shell.extensions.lull",
   "version-name": "1.0.0"
 }

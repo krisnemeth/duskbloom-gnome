@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {Engine, placements} from '../lull@krisnemeth.github.io/engine.js';
 import {
-    PRESETS, STYLES, hexToRgb, oklch, oklchStops, paletteRgb, parseCustom, resolvePreset, resolveStyle, rgbToHex,
+    PRESETS, STYLES, hexToRgb, paletteRgb, parseCustom, resolvePreset, resolveStyle, rgbToHex,
 } from '../lull@krisnemeth.github.io/presets.js';
 
 let clock = 1000;
@@ -18,20 +18,6 @@ test('hex round-trips', () => {
     for (const p of PRESETS)
         for (const c of p.colors)
             assert.equal(rgbToHex(hexToRgb(c)), c.toLowerCase());
-});
-
-test('OKLCH matches the reference values', () => {
-    // White is L 1, C 0; sRGB red is L 0.628, C 0.2577, h 29.23°.
-    const [L, C] = oklch([1, 1, 1]);
-    assert.ok(Math.abs(L - 1) < 1e-4 && C < 1e-4);
-    const [Lr, Cr, hr] = oklch([1, 0, 0]);
-    assert.ok(Math.abs(Lr - 0.628) < 1e-3 && Math.abs(Cr - 0.2577) < 1e-3 && Math.abs(hr * 180 / Math.PI - 29.23) < 0.05);
-});
-
-test('OKLCH stops turn the short way round', () => {
-    const stops = oklchStops([[1, 0, 0], [1, 0, 1], [0, 0, 1]]);
-    for (let i = 1; i < stops.length; i++)
-        assert.ok(Math.abs(stops[i][2] - stops[i - 1][2]) <= Math.PI);
 });
 
 test('custom palettes: malformed entries are dropped', () => {
@@ -93,8 +79,6 @@ test('uniforms stay small enough for single precision after weeks', () => {
     for (const style of STYLES) {
         e.style = style.id;
         const u = e.uniforms(placement);
-        assert.ok(u.lull_noiseTime[0] >= 0 && u.lull_noiseTime[0] < 256);
-        assert.ok(u.lull_warpPhase[0] >= 0 && u.lull_warpPhase[0] < 2 * Math.PI);
         assert.ok(u.lull_time[0] >= 0 && u.lull_time[0] <= 3600);
         for (const [name, v] of Object.entries(u)) {
             assert.ok(Array.isArray(v) && v.length >= 1 && v.length <= 3, name);

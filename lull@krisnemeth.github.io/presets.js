@@ -94,36 +94,3 @@ export function paletteRgb(preset) {
 export function mixRgb(a, b, t) {
     return a.map((v, i) => v + (b[i] - v) * t);
 }
-
-// OKLCH, for Aurora, which blends its colours in that space.
-
-/** [lightness, chroma, hue in radians] of an sRGB colour. */
-export function oklch([r, g, b]) {
-    const linear = v => v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
-    const lr = linear(r), lg = linear(g), lb = linear(b);
-    const l = Math.cbrt(0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb);
-    const m = Math.cbrt(0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb);
-    const s = Math.cbrt(0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb);
-    const L = 0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s;
-    const A = 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s;
-    const B = 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s;
-    return [L, Math.hypot(A, B), Math.atan2(B, A)];
-}
-
-/** OKLCH stops for a ramp, with hues unwrapped so each step turns the short
- * way round the colour wheel. */
-export function oklchStops(colors) {
-    const result = [];
-    for (const color of colors) {
-        const lch = oklch(color);
-        const previous = result.at(-1);
-        if (previous) {
-            while (lch[2] - previous[2] > Math.PI)
-                lch[2] -= 2 * Math.PI;
-            while (lch[2] - previous[2] < -Math.PI)
-                lch[2] += 2 * Math.PI;
-        }
-        result.push(lch);
-    }
-    return result;
-}

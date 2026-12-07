@@ -2,13 +2,11 @@
 // shader is given. Plain JavaScript, so it can be tested outside GNOME.
 // Times are in seconds, from any monotonic clock the caller picks.
 
-import {mixRgb, oklchStops} from './presets.js';
+import {mixRgb} from './presets.js';
 
 const TIME_SPEED = 0.25;
-const WARP_SPEED = 2;
-const NOISE_PERIOD = 256; // NOISE_PERIOD in grainient.glsl
-/** The other styles run on a clock in seconds that turns round every hour
- * and plays back, so their noise inputs stay small enough for single
+/** The shaders run on a clock in seconds that turns round every hour and
+ * plays back, so their noise inputs stay small enough for single
  * precision. The motion is slow, so the turn doesn't show. */
 const PING_PONG = 3600;
 const BLEND_SECONDS = 1.2;
@@ -86,8 +84,8 @@ export class Engine {
      * placement: {canvas: [w, h], offset: [x, y] (y up), size: [w, h], scale, seed}
      */
     uniforms(placement, now = this._now()) {
-        // A seed moves the monitor to another point in the animation and
-        // turns the colour blend, so it shows a different pattern.
+        // A seed moves the monitor to another point in the animation, so
+        // it shows a different pattern.
         const seed = placement.seed;
         const t = this.clock(now) + seed * 173;
         const seconds = (t / TIME_SPEED) % (2 * PING_PONG);
@@ -96,10 +94,11 @@ export class Engine {
         let colors;
         switch (this.style) {
         case 'aurora':
-            colors = oklchStops([mid, light, mid]);
+            // The curtain's colour runs mid-tone, light, mid-tone along it.
+            colors = [mid, light, mid];
             break;
         case 'orb':
-            // The orb's inside is tinted, like the original's deep blue.
+            // Ring, highlights, and a tint for the inside.
             colors = [mid, light, mixRgb(dark, mid, 0.45)];
             break;
         case 'blinds':
@@ -114,11 +113,8 @@ export class Engine {
             lull_offset: placement.offset,
             lull_size: placement.size,
             lull_scale: [placement.scale],
-            lull_noiseTime: [(t * 0.1 * 2) % NOISE_PERIOD],
-            lull_warpPhase: [(t * WARP_SPEED) % (2 * Math.PI)],
             lull_time: [PING_PONG - Math.abs(PING_PONG - seconds)],
             lull_seed: [(seed * 7919) % 10007],
-            lull_blendAngle: [(seed * 61) % 360],
             lull_grain: [this.style === 'grainient' ? 0.1 : 0],
             lull_c1: colors[0],
             lull_c2: colors[1],

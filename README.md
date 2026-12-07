@@ -39,8 +39,7 @@ Lull stops drawing a display while a window covers all of it. It stops completel
 ## Differences from the Mac app
 
 - **Not yet in this version:** text on the wallpaper, "Save Still as PNG", and a matching lock screen. GNOME's lock screen shows your normal wallpaper.
-- **Slightly different patterns, same look:** the noise behind the patterns uses a float-only hash, because some Linux graphics drivers can't run the Mac version's integer hashes.
-- **Full resolution only:** the Aurora styles draw at full resolution. On the Mac they draw at a lower resolution to save GPU time.
+- **Its own shaders:** the six styles have the same names and ideas as on the Mac, but they're drawn by shaders written for this version, so the patterns look different.
 
 ## Development
 
@@ -55,7 +54,7 @@ The extension is the `lull@krisnemeth.github.io` folder:
 | `presets.js` | Styles, palettes and colour maths |
 | `indicator.js` | The top-bar menu |
 | `prefs.js` | The Settings window |
-| `shaders/` | The GLSL for each style, ported from the Mac app's Metal |
+| `shaders/` | The GLSL for each style |
 
 `engine.js` and `presets.js` don't depend on GNOME, so you can work on them anywhere:
 
@@ -72,4 +71,8 @@ To read the extension's errors, run `journalctl -f -o cat /usr/bin/gnome-shell`.
 
 ## Credits
 
-The styles come from [React Bits](https://reactbits.dev/backgrounds), by David Haz, which is MIT-licensed. The hash functions come from "Hash without Sine" by Dave Hoskins, also MIT-licensed.
+The style names and ideas follow Lull for macOS, which was inspired by [React Bits](https://reactbits.dev/backgrounds) by David Haz. The shaders here are written from scratch. The hash function comes from "Hash without Sine" by Dave Hoskins, which is MIT-licensed.
+
+## Licence
+
+Lull for GNOME is free software under the [GNU General Public License, version 2 or later](LICENSE).
