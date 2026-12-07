@@ -1,0 +1,75 @@
+# Lull for GNOME
+
+Lull's animated wallpapers on Linux, as a GNOME Shell extension. It has the same six styles as [Lull for macOS](https://github.com/krisnemeth/lull) (Grainient, Clean, Aurora, Soft Aurora, Orb and Blinds), the same palettes, and your own colours. Each one is drawn live on the graphics card behind your desktop, in the Activities overview and in its workspace thumbnails.
+
+**Runs on:** GNOME 45 to 50. That covers Ubuntu 24.04 LTS and later, Debian 13 and later, Fedora 39 and later, and other distributions with a recent GNOME. Wayland and X11 both work.
+
+## Install
+
+On the Linux machine:
+
+```sh
+git clone https://github.com/krisnemeth/lull-gnome.git
+cd lull-gnome
+./install.sh
+```
+
+GNOME only picks up a new extension at sign-in, so on a first install, log out and back in, then run:
+
+```sh
+gnome-extensions enable lull@krisnemeth.github.io
+```
+
+Lull's icon appears in the top bar. To remove Lull, run `gnome-extensions uninstall lull@krisnemeth.github.io`.
+
+## Using it
+
+The top-bar menu has:
+
+- **Style** and **Palette**. Any palette works with any style.
+- **Pause Animation** and **Speed** (Slow, Normal, Fast).
+- **Frame Rate**: 15, 30 or 60 fps.
+- **Displays**: a different pattern on each display, the same on each, or one pattern across all of them.
+- **Pause on Battery Power** and **Settings…**
+
+**Settings…** also has **Custom Palettes**. Each is three colours: the light end, a mid-tone and the dark end.
+
+Lull stops drawing a display while a window covers all of it. It stops completely while paused, or on battery power if you've asked it to.
+
+## Differences from the Mac app
+
+- **Not yet in this version:** text on the wallpaper, "Save Still as PNG", and a matching lock screen. GNOME's lock screen shows your normal wallpaper.
+- **Slightly different patterns, same look:** the noise behind the patterns uses a float-only hash, because some Linux graphics drivers can't run the Mac version's integer hashes.
+- **Full resolution only:** the Aurora styles draw at full resolution. On the Mac they draw at a lower resolution to save GPU time.
+
+## Development
+
+The extension is the `lull@krisnemeth.github.io` folder:
+
+| File | What it does |
+|---|---|
+| `extension.js` | Turns Lull on and off |
+| `wallpaper.js` | Puts Lull behind the desktop and decides when it draws |
+| `effects.js` | The shader effect for each style |
+| `engine.js` | The clock, palette blends and per-monitor shader values |
+| `presets.js` | Styles, palettes and colour maths |
+| `indicator.js` | The top-bar menu |
+| `prefs.js` | The Settings window |
+| `shaders/` | The GLSL for each style, ported from the Mac app's Metal |
+
+`engine.js` and `presets.js` don't depend on GNOME, so you can work on them anywhere:
+
+- **`make test`** runs the engine tests and checks every module's syntax and the settings schema.
+- **`make preview`** serves `tools/preview.html`, which draws every style in the browser. It uses the extension's own shaders and engine, in WebGL 1, the strictest GLSL GNOME may run them as.
+- **`make zip`** builds the package for `gnome-extensions install` and extensions.gnome.org.
+
+**To try changes on Linux,** run `./install.sh`. Then, on Wayland, start a nested GNOME session in a window:
+
+- GNOME 49 and later: `dbus-run-session gnome-shell --devkit`
+- GNOME 45 to 48: `dbus-run-session -- gnome-shell --nested --wayland`
+
+To read the extension's errors, run `journalctl -f -o cat /usr/bin/gnome-shell`.
+
+## Credits
+
+The styles come from [React Bits](https://reactbits.dev/backgrounds), by David Haz, which is MIT-licensed. The hash functions come from "Hash without Sine" by Dave Hoskins, also MIT-licensed.

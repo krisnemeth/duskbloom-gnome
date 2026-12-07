@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.lull" path="/org/gnome/shell/extensions/lull/">
+    <key name="style" type="s">
+      <default>'grainient'</default>
+      <summary>Style</summary>
+      <description>grainient, clean, aurora, soft-aurora, orb or blinds.</description>
+    </key>
+    <key name="preset" type="s">
+      <default>'wisteria-disco'</default>
+      <summary>Palette</summary>
+      <description>The id of a built-in palette or of one in custom-palettes.</description>
+    </key>
+    <key name="custom-palettes" type="s">
+      <default>'[]'</default>
+      <summary>Custom palettes</summary>
+      <description>JSON: a list of {id, name, colors: [light, mid, dark]}, colours as #rrggbb.</description>
+    </key>
+    <key name="speed" type="d">
+      <default>1.0</default>
+      <summary>Speed</summary>
+      <description>A multiple of each style's own pace: 0.4, 1 or 3.</description>
+    </key>
+    <key name="fps" type="i">
+      <range min="1" max="120"/>
+      <default>30</default>
+      <summary>Frame rate</summary>
+    </key>
+    <key name="pattern-mode" type="s">
+      <choices>
+        <choice value="independent"/>
+        <choice value="same"/>
+        <choice value="span"/>
+      </choices>
+      <default>'independent'</default>
+      <summary>Displays</summary>
+      <description>A different pattern on each display, the same on each, or one across all.</description>
+    </key>
+    <key name="paused" type="b">
+      <default>false</default>
+      <summary>Pause the animation</summary>
+    </key>
+    <key name="pause-on-battery" type="b">
+      <default>false</default>
+      <summary>Pause on battery power</summary>
+    </key>
+  </schema>
+</schemalist>

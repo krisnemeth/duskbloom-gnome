@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Lull for GNOME · shader preview</title>
+<style>
+  body { margin: 0; padding: 24px; background: #111; color: #ddd; font: 13px/1.4 system-ui, sans-serif; }
+  .controls { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-bottom: 16px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  figure { margin: 0; }
+  canvas { width: 100%; aspect-ratio: 16 / 10; display: block; border-radius: 8px; background: #000; }
+  figcaption { margin-top: 6px; color: #999; }
+  .error { color: #ff7b7b; white-space: pre-wrap; font: 12px/1.4 ui-monospace, monospace; }
+</style>
+</head>
+<body>
+<!--
+  Renders every style with the extension's own shaders and engine, in
+  WebGL 1 (GLSL ES 1.00, the strictest GLSL GNOME may run them as). Each
+  shader is wrapped the way GNOME's Cogl wraps a fragment snippet.
+  Serve the project folder and open /tools/preview.html.
+  ?t=<clock> freezes the animation at that clock value.
+-->
+<div class="controls">
+  <label>Palette <select id="palette"></select></label>
+  <label>Mode <select id="mode"><option>independent</option><option>same</option><option>span</option></select></label>
+  <label>Speed <select id="speed"><option value="0.4">Slow</option><option value="1" selected>Normal</option><option value="3">Fast</option></select></label>
+  <span id="status"></span>
+</div>
+<div class="grid" id="grid"></div>
+<script type="module">
+import {STYLES, PRESETS, resolveStyle, resolvePreset, paletteRgb} from '../lull@krisnemeth.github.io/presets.js';
+import {Engine, placements} from '../lull@krisnemeth.github.io/engine.js';
+
+const ROOT = '../lull@krisnemeth.github.io/shaders/';
+const params = new URLSearchParams(location.search);
+const frozen = params.has('t') ? Number(params.get('t')) : null;
+const W = Number(params.get('w') ?? 480), H = Number(params.get('h') ?? 300);
+
+const common = await (await fetch(ROOT + 'common.glsl')).text();
+const sources = {};
+for (const s of STYLES)
+  sources[s.shader] ??= await (await fetch(ROOT + s.shader + '.glsl')).text();
+
+// What extension.js hands Cogl: the declarations, then the snippet body.
+const SNIPPET = `
+  vec2 lull_st = cogl_tex_coord_in[0].st;
+  vec2 lull_frag = vec2(lull_st.x, 1.0 - lull_st.y) * lull_size + lull_offset;
+  vec2 lull_px = lull_st * lull_size * lull_scale;
+  cogl_color_out = vec4(lull_main(lull_frag, lull_px), 1.0);
+`;
+const r = await fetch('../lull@krisnemeth.github.io/effects.js');
+const effectsJs = r.ok ? await r.text() : '';
+const match = effectsJs.match(/const SNIPPET = `([\s\S]*?)`;/);
+const snippet = match ? match[1] : SNIPPET;
+
+const VERT = `attribute vec2 pos; varying vec2 v_st;
+  void main() { v_st = vec2(pos.x * 0.5 + 0.5, 0.5 - pos.y * 0.5); gl_Position = vec4(pos, 0.0, 1.0); }`;
+const frag = shader => `precision highp float;
+  varying vec2 v_st;
+  #define cogl_tex_coord_in lull_tex
+  ${common}
+  ${sources[shader]}
+  void main() {
+    vec2 lull_tex[1]; lull_tex[0] = v_st;
+    vec4 cogl_color_out;
+    ${snippet}
+    gl_FragColor = cogl_color_out;
+  }`;
+
+const engine = new Engine(() => performance.now() / 1000);
+const $ = id => document.getElementById(id);
+for (const p of PRESETS) $('palette').add(new Option(p.name, p.id));
+$('palette').value = params.get('palette') ?? 'wisteria-disco';
+$('mode').value = params.get('mode') ?? 'independent';
+const applyPalette = animated => engine.setPalette(paletteRgb(resolvePreset($('palette').value)), animated);
+applyPalette(false);
+$('palette').onchange = () => applyPalette(true);
+$('speed').onchange = () => { engine.speed = Number($('speed').value); };
+engine.setRunning(frozen === null);
+
+const views = [];
+const errors = [];
+for (const style of STYLES) {
+  const fig = document.createElement('figure');
+  const canvas = document.createElement('canvas');
+  canvas.width = W; canvas.height = H;
+  const cap = document.createElement('figcaption');
+  cap.textContent = style.title;
+  fig.append(canvas, cap);
+  $('grid').append(fig);
+
+  const gl = canvas.getContext('webgl', {preserveDrawingBuffer: true});
+  const compile = (type, src) => {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src); gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
+    return sh;
+  };
+  try {
+    const prog = gl.createProgram();
+    gl.attachShader(prog, compile(gl.VERTEX_SHADER, VERT));
+    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, frag(style.shader)));
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+    gl.useProgram(prog);
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, 'pos');
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    views.push({style, gl, prog});
+  } catch (e) {
+    errors.push(`${style.title}: ${e.message}`);
+    const pre = document.createElement('div');
+    pre.className = 'error'; pre.textContent = e.message;
+    fig.append(pre);
+  }
+}
+$('status').textContent = errors.length ? `${errors.length} shader(s) failed` : 'All shaders compiled';
+$('status').dataset.errors = JSON.stringify(errors);
+
+function draw() {
+  // Two side-by-side monitors of W×H, so span mode has something to span;
+  // each tile shows the first.
+  const monitors = [{x: 0, y: 0, width: W, height: H, scale: 1}, {x: W, y: 0, width: W, height: H, scale: 1}];
+  const placement = placements(monitors, $('mode').value)[0];
+  for (const {style, gl, prog} of views) {
+    engine.style = style.id;
+    const now = performance.now() / 1000;
+    const u = engine.uniforms(placement, now);
+    if (frozen !== null) {
+      engine._accumulated = frozen;
+      Object.assign(u, engine.uniforms(placement, now));
+    }
+    for (const [name, value] of Object.entries(u)) {
+      const l = gl.getUniformLocation(prog, name);
+      if (l === null) continue;
+      const v = value.map(Number);
+      [null, gl.uniform1fv, gl.uniform2fv, gl.uniform3fv][v.length].call(gl, l, v);
+    }
+    gl.viewport(0, 0, W, H);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  if (frozen === null) requestAnimationFrame(draw);
+  else document.body.dataset.done = '1';
+}
+draw();
+</script>
+</body>
+</html>
