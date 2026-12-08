@@ -9,6 +9,7 @@ export const STYLES = [
     {id: 'soft-aurora', title: 'Soft Aurora', shader: 'soft-aurora'},
     {id: 'orb', title: 'Orb', shader: 'orb'},
     {id: 'blinds', title: 'Blinds', shader: 'blinds'},
+    {id: 'b-wall', title: 'B-Wall', shader: 'b-wall'},
 ];
 
 export function resolveStyle(id) {
@@ -27,6 +28,7 @@ export const PRESETS = [
     {id: 'lagoon', name: 'Lagoon', colors: ['#d6b88c', '#25a3cf', '#0d3324']},
     {id: 'maple-mayhem', name: 'Maple Mayhem', colors: ['#e0a252', '#b5441f', '#0b231a']},
     {id: 'grainient', name: 'Grainient', colors: ['#ff9ffc', '#5227ff', '#b497cf']},
+    {id: 'red-static', name: 'Red Static', colors: ['#ee3f9e', '#c4102c', '#0a0306']},
 ];
 
 /** The speeds on offer, as multiples of each style's own pace. They're far
@@ -93,4 +95,17 @@ export function paletteRgb(preset) {
 
 export function mixRgb(a, b, t) {
     return a.map((v, i) => v + (b[i] - v) * t);
+}
+
+/** `c` turned round the colour wheel by `radians`, in YIQ (keeping its
+ * brightness), clamped to sRGB. B-Wall's cool clouds are its mid-tone turned. */
+export function turnRgb([r, g, b], radians) {
+    const y = 0.299 * r + 0.587 * g + 0.114 * b;
+    const i0 = 0.596 * r - 0.274 * g - 0.322 * b;
+    const q0 = 0.211 * r - 0.523 * g + 0.312 * b;
+    const angle = Math.atan2(q0, i0) + radians;
+    const chroma = Math.hypot(i0, q0);
+    const i = chroma * Math.cos(angle), q = chroma * Math.sin(angle);
+    const clamp = v => Math.min(Math.max(v, 0), 1);
+    return [clamp(y + 0.956 * i + 0.621 * q), clamp(y - 0.272 * i - 0.647 * q), clamp(y - 1.106 * i + 1.703 * q)];
 }

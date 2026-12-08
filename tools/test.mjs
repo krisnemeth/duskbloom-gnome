@@ -37,7 +37,7 @@ test('unknown ids fall back to the defaults', () => {
     assert.equal(resolvePreset('nope').id, 'wisteria-disco');
     assert.equal(resolvePreset('a', [{id: 'a', name: 'A', colors: ['#000000', '#000000', '#000000']}]).id, 'a');
     assert.equal(resolveStyle('nope').id, 'grainient');
-    assert.equal(STYLES.length, 6);
+    assert.equal(STYLES.length, 7);
 });
 
 test('the clock runs at speed × 0.25 and holds when paused', () => {

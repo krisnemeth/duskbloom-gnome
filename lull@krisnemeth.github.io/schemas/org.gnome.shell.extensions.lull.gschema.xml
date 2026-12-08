@@ -4,7 +4,7 @@
     <key name="style" type="s">
       <default>'grainient'</default>
       <summary>Style</summary>
-      <description>grainient, clean, aurora, soft-aurora, orb or blinds.</description>
+      <description>grainient, clean, aurora, soft-aurora, orb, blinds or b-wall.</description>
     </key>
     <key name="preset" type="s">
       <default>'wisteria-disco'</default>

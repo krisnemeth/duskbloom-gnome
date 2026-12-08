@@ -2,7 +2,7 @@
 // shader is given. Plain JavaScript, so it can be tested outside GNOME.
 // Times are in seconds, from any monotonic clock the caller picks.
 
-import {mixRgb} from './presets.js';
+import {mixRgb, turnRgb} from './presets.js';
 
 const TIME_SPEED = 0.25;
 /** The shaders run on a clock in seconds that turns round every hour and
@@ -103,6 +103,11 @@ export class Engine {
             break;
         case 'blinds':
             colors = [dark, mid, light];
+            break;
+        case 'b-wall':
+            // Light, mid-tone, and the mid-tone turned towards blue for the
+            // cool clouds.
+            colors = [light, mid, turnRgb(mid, 2.35)];
             break;
         default:
             colors = [light, mid, dark];

@@ -1,6 +1,6 @@
 # Lull for GNOME
 
-Lull's animated wallpapers on Linux, as a GNOME Shell extension. It has the same six styles as [Lull for macOS](https://github.com/krisnemeth/lull) (Grainient, Clean, Aurora, Soft Aurora, Orb and Blinds), the same palettes, and your own colours. Each one is drawn live on the graphics card behind your desktop, in the Activities overview and in its workspace thumbnails.
+Lull's animated wallpapers on Linux, as a GNOME Shell extension. It has the same seven styles as [Lull for macOS](https://github.com/krisnemeth/lull) (Grainient, Clean, Aurora, Soft Aurora, Orb, Blinds and B-Wall), the same palettes, and your own colours. Each one is drawn live on the graphics card behind your desktop, in the Activities overview and in its workspace thumbnails.
 
 **Runs on:** GNOME 45 to 50. That covers Ubuntu 24.04 LTS and later, Debian 13 and later, Fedora 39 and later, and other distributions with a recent GNOME. Wayland and X11 both work.
 
@@ -41,7 +41,7 @@ Lull stops drawing a display while a window covers all of it. It stops completel
 ## Differences from the Mac app
 
 - **Not yet in this version:** text on the wallpaper, "Save Still as PNG", and a matching lock screen. GNOME's lock screen shows your normal wallpaper.
-- **Its own shaders:** the six styles have the same names and ideas as on the Mac, but they're drawn by shaders written for this version, so the patterns look different.
+- **Its own shaders:** the seven styles have the same names and ideas as on the Mac, but they're drawn by shaders written for this version, so the patterns look different.
 
 ## Development
 
