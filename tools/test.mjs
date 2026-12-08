@@ -1,6 +1,7 @@
 // Tests for the parts that don't need GNOME: node tools/test.mjs
 import assert from 'node:assert/strict';
 import {Engine, placements} from '../lull@krisnemeth.github.io/engine.js';
+import {ZIP_NAME, isNewer, parseRelease} from '../lull@krisnemeth.github.io/release.js';
 import {
     PRESETS, STYLES, hexToRgb, paletteRgb, parseCustom, resolvePreset, resolveStyle, rgbToHex,
 } from '../lull@krisnemeth.github.io/presets.js';
@@ -104,6 +105,24 @@ test('span mode lays monitors out on one canvas, y up', () => {
     assert.notEqual(independent[0].seed, independent[1].seed);
     assert.deepEqual(independent[1].canvas, [2560, 1440]);
     assert.ok(placements(monitors, 'same').every(p => p.seed === 0));
+});
+
+test('versions compare by number', () => {
+    assert.ok(isNewer('1.0.1', '1.0.0'));
+    assert.ok(isNewer('1.0.10', '1.0.9'));
+    assert.ok(isNewer('1.1', '1.0.9'));
+    assert.ok(!isNewer('1.0.0', '1.0.0'));
+    assert.ok(!isNewer('1.0', '1.0.0'));
+    assert.ok(!isNewer('0.9.9', '1.0.0'));
+});
+
+test('a release gives its version and zip, or nothing', () => {
+    const zip = `https://github.com/krisnemeth/lull-gnome/releases/download/v1.2.0/${ZIP_NAME}`;
+    const json = JSON.stringify({tag_name: 'v1.2.0', assets: [{name: 'other.zip', browser_download_url: 'x'}, {name: ZIP_NAME, browser_download_url: zip}]});
+    assert.deepEqual(parseRelease(json), {version: '1.2.0', zip});
+    assert.equal(parseRelease(JSON.stringify({tag_name: 'v1.2.0', assets: []})), null);
+    assert.equal(parseRelease('{"message": "Not Found"}'), null);
+    assert.equal(parseRelease('<html>'), null);
 });
 
 console.log(`\n${passed} passed`);

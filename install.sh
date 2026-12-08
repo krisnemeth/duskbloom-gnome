@@ -22,7 +22,8 @@ out=$(mktemp -d)
 trap 'rm -rf "$out"' EXIT
 gnome-extensions pack "$UUID" --force --out-dir="$out" \
     --extra-source=engine.js --extra-source=effects.js --extra-source=indicator.js \
-    --extra-source=presets.js --extra-source=wallpaper.js --extra-source=shaders --extra-source=icons
+    --extra-source=presets.js --extra-source=wallpaper.js --extra-source=updater.js \
+    --extra-source=release.js --extra-source=shaders --extra-source=icons
 gnome-extensions install --force "$out/$UUID.shell-extension.zip"
 
 if gnome-extensions enable "$UUID" 2>/dev/null; then

@@ -2,6 +2,7 @@
 // menu. It's rebuilt each time it opens, so it always shows the current
 // settings, including palettes added in Settings.
 
+import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GObject from 'gi://GObject';
 import St from 'gi://St';
@@ -12,11 +13,12 @@ import {FRAME_RATES, PATTERN_MODES, PRESETS, SPEEDS, STYLES, parseCustom, resolv
 
 export const Indicator = GObject.registerClass(
 class LullIndicator extends PanelMenu.Button {
-    _init(extension, wallpaper) {
+    _init(extension, wallpaper, updater) {
         super._init(0.5, 'Lull');
         this._extension = extension;
         this._settings = extension.getSettings();
         this._wallpaper = wallpaper;
+        this._updater = updater;
 
         this.add_child(new St.Icon({
             gicon: Gio.icon_new_for_string(extension.dir.get_child('icons').get_child('lull-symbolic.svg').get_path()),
@@ -33,6 +35,19 @@ class LullIndicator extends PanelMenu.Button {
     _build() {
         const settings = this._settings;
         this.menu.removeAll();
+
+        // A new version, when there is one, comes first, with a badge.
+        this._updateItem = null;
+        if (this._updater.label) {
+            const item = new PopupMenu.PopupMenuItem('');
+            item.label.x_expand = true;
+            item.add_child(new St.Label({text: '1', style_class: 'lull-badge', y_align: Clutter.ActorAlign.CENTER}));
+            item.connect('activate', () => this._updater.action?.());
+            this._updateItem = item;
+            this.showUpdate();
+            this.menu.addMenuItem(item);
+            this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+        }
 
         const custom = parseCustom(settings.get_string('custom-palettes'));
         const current = resolvePreset(settings.get_string('preset'), custom).id;
@@ -76,6 +91,16 @@ class LullIndicator extends PanelMenu.Button {
         this.menu.addAction('Settings…', () => this._extension.openPreferences());
     }
 
+    /** Brings the update line up to date, so it follows a download while
+     * the menu is open. */
+    showUpdate() {
+        const item = this._updateItem;
+        if (!item)
+            return;
+        item.label.text = this._updater.label ?? '';
+        item.setSensitive(this._updater.action !== null);
+    }
+
     /** A submenu with one checkable row per option. */
     _choices(title, options, current, select) {
         const submenu = new PopupMenu.PopupSubMenuMenuItem(title);
@@ -107,6 +132,8 @@ class LullIndicator extends PanelMenu.Button {
     }
 
     destroy() {
+        this._updateItem = null;
+        this._updater = null;
         this._settings = null;
         super.destroy();
     }

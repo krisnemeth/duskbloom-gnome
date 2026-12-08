@@ -22,6 +22,8 @@ gnome-extensions enable lull@krisnemeth.github.io
 
 Lull's icon appears in the top bar. To remove Lull, run `gnome-extensions uninstall lull@krisnemeth.github.io`.
 
+**Updating:** when there's a new release, it's at the top of Lull's menu. Choose it to download and install it, then **Log Out to Update**: GNOME runs the new version when you sign back in. (Versions before 1.1.0 can't update themselves: run `git pull && ./install.sh` in the `lull-gnome` folder once.)
+
 ## Using it
 
 The top-bar menu has:
@@ -53,6 +55,8 @@ The extension is the `lull@krisnemeth.github.io` folder:
 | `engine.js` | The clock, palette blends and per-monitor shader values |
 | `presets.js` | Styles, palettes and colour maths |
 | `indicator.js` | The top-bar menu |
+| `updater.js` | Finds, downloads and installs new releases |
+| `release.js` | Reads GitHub's release details and compares versions |
 | `prefs.js` | The Settings window |
 | `shaders/` | The GLSL for each style |
 

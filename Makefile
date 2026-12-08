@@ -9,11 +9,16 @@ test:
 	@for f in $(UUID)/*.js; do node --input-type=module --check < $$f || exit 1; done; echo "syntax ok"
 	glib-compile-schemas --strict --dry-run $(UUID)/schemas && echo "schema ok"
 
-# The zip GNOME installs (gnome-extensions install …) and extensions.gnome.org takes.
+# The zip GNOME installs (gnome-extensions install …), attached to each release.
+# Its schema comes compiled, as gnome-extensions pack does it, so the zip
+# works however it's installed, and Lull's updater installs it as is.
 zip: test
 	@mkdir -p dist
-	rm -f dist/$(UUID).shell-extension.zip
-	cd $(UUID) && zip -qr ../dist/$(UUID).shell-extension.zip . -x '*.compiled'
+	rm -rf dist/$(UUID).shell-extension.zip dist/stage
+	cp -R $(UUID) dist/stage
+	glib-compile-schemas dist/stage/schemas
+	cd dist/stage && zip -qr ../$(UUID).shell-extension.zip .
+	rm -rf dist/stage
 	@echo "dist/$(UUID).shell-extension.zip ($(VERSION))"
 
 # Every style in the browser, from the extension's own shaders.
