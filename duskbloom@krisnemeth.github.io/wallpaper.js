@@ -1,7 +1,7 @@
-// Puts Lull behind the desktop and keeps it moving.
+// Puts Duskbloom behind the desktop and keeps it moving.
 //
 // GNOME draws each monitor's wallpaper with a BackgroundManager, in the
-// desktop, the overview and its workspace thumbnails alike. Lull wraps the
+// desktop, the overview and its workspace thumbnails alike. Duskbloom wraps the
 // method that makes their background actors and lays its own actor over
 // each one, with a shader effect that draws the current style.
 //
@@ -240,7 +240,7 @@ export class Wallpaper {
             wallpaper._attach(backgroundActor, this._monitorIndex);
             return backgroundActor;
         };
-        // Rebuild the backgrounds that already exist, so they get Lull too.
+        // Rebuild the backgrounds that already exist, so they get Duskbloom too.
         Main.layoutManager._updateBackgrounds();
     }
 
@@ -255,7 +255,7 @@ export class Wallpaper {
     }
 
     _attach(backgroundActor, monitor) {
-        // The background actor shows GNOME's own wallpaper; Lull covers it,
+        // The background actor shows GNOME's own wallpaper; Duskbloom covers it,
         // sized to it by a constraint rather than a layout manager, which
         // would change how the background actor sizes itself. (The colour
         // gives the actor something to paint, which the effect needs.)
@@ -282,10 +282,10 @@ export class Wallpaper {
         const shader = resolveStyle(this._engine.style).shader;
         if (view.effect && view.shader === shader)
             return;
-        view.actor.remove_effect_by_name('lull');
+        view.actor.remove_effect_by_name('duskbloom');
         const Effect = effectClass(this._dir, shader);
         view.effect = new Effect();
         view.shader = shader;
-        view.actor.add_effect_with_name('lull', view.effect);
+        view.actor.add_effect_with_name('duskbloom', view.effect);
     }
 }

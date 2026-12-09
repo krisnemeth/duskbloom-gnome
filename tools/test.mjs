@@ -1,10 +1,10 @@
 // Tests for the parts that don't need GNOME: node tools/test.mjs
 import assert from 'node:assert/strict';
-import {Engine, placements} from '../lull@krisnemeth.github.io/engine.js';
-import {ZIP_NAME, isNewer, parseRelease} from '../lull@krisnemeth.github.io/release.js';
+import {Engine, placements} from '../duskbloom@krisnemeth.github.io/engine.js';
+import {ZIP_NAME, isNewer, parseRelease} from '../duskbloom@krisnemeth.github.io/release.js';
 import {
     PRESETS, STYLES, hexToRgb, paletteRgb, parseCustom, resolvePreset, resolveStyle, rgbToHex,
-} from '../lull@krisnemeth.github.io/presets.js';
+} from '../duskbloom@krisnemeth.github.io/presets.js';
 
 let clock = 1000;
 const now = () => clock;
@@ -80,14 +80,14 @@ test('uniforms stay small enough for single precision after weeks', () => {
     for (const style of STYLES) {
         e.style = style.id;
         const u = e.uniforms(placement);
-        assert.ok(u.lull_time[0] >= 0 && u.lull_time[0] <= 3600);
+        assert.ok(u.duskbloom_time[0] >= 0 && u.duskbloom_time[0] <= 3600);
         for (const [name, v] of Object.entries(u)) {
             assert.ok(Array.isArray(v) && v.length >= 1 && v.length <= 3, name);
             assert.ok(v.every(Number.isFinite), name);
         }
     }
     e.style = 'clean';
-    assert.equal(e.uniforms(placement).lull_grain[0], 0);
+    assert.equal(e.uniforms(placement).duskbloom_grain[0], 0);
 });
 
 test('span mode lays monitors out on one canvas, y up', () => {
@@ -117,7 +117,7 @@ test('versions compare by number', () => {
 });
 
 test('a release gives its version and zip, or nothing', () => {
-    const zip = `https://github.com/krisnemeth/lull-gnome/releases/download/v1.2.0/${ZIP_NAME}`;
+    const zip = `https://github.com/krisnemeth/duskbloom-gnome/releases/download/v1.2.0/${ZIP_NAME}`;
     const json = JSON.stringify({tag_name: 'v1.2.0', assets: [{name: 'other.zip', browser_download_url: 'x'}, {name: ZIP_NAME, browser_download_url: zip}]});
     assert.deepEqual(parseRelease(json), {version: '1.2.0', zip});
     assert.equal(parseRelease(JSON.stringify({tag_name: 'v1.2.0', assets: []})), null);

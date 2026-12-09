@@ -1,4 +1,4 @@
-// Lull's Settings window: the wallpaper, the animation, and your own
+// Duskbloom's Settings window: the wallpaper, the animation, and your own
 // palettes (the Mac app's Custom Colours window).
 
 import Adw from 'gi://Adw';
@@ -13,13 +13,13 @@ import {
 
 const MAX_CUSTOM = 20;
 
-export default class LullPreferences extends ExtensionPreferences {
+export default class DuskbloomPreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
         const settings = this.getSettings();
         window.set_default_size(560, 720);
         window._settings = settings; // keeps it alive as long as the window
 
-        const page = new Adw.PreferencesPage({title: 'Lull', icon_name: 'preferences-desktop-wallpaper-symbolic'});
+        const page = new Adw.PreferencesPage({title: 'Duskbloom', icon_name: 'preferences-desktop-wallpaper-symbolic'});
         window.add(page);
 
         // Wallpaper
@@ -65,7 +65,7 @@ export default class LullPreferences extends ExtensionPreferences {
         motion.add(paused);
         const battery = new Adw.SwitchRow({
             title: 'Pause on Battery Power',
-            subtitle: 'Lull also stops by itself while windows cover the whole screen.',
+            subtitle: 'Duskbloom also stops by itself while windows cover the whole screen.',
         });
         settings.bind('pause-on-battery', battery, 'active', 0);
         motion.add(battery);

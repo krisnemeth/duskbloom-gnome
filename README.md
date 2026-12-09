@@ -1,6 +1,6 @@
-# Lull for GNOME
+# Duskbloom for GNOME
 
-Lull's animated wallpapers on Linux, as a GNOME Shell extension. It has the same seven styles as [Lull for macOS](https://github.com/krisnemeth/lull) (Grainient, Clean, Aurora, Soft Aurora, Orb, Blinds and B-Wall), the same palettes, and your own colours. Each one is drawn live on the graphics card behind your desktop, in the Activities overview and in its workspace thumbnails.
+Duskbloom's animated wallpapers on Linux, as a GNOME Shell extension. Duskbloom was called Lull until 1.3.0. It has the same seven styles as [Duskbloom for macOS](https://github.com/krisnemeth/duskbloom) (Grainient, Clean, Aurora, Soft Aurora, Orb, Blinds and B-Wall), the same palettes, and your own colours. Each one is drawn live on the graphics card behind your desktop, in the Activities overview and in its workspace thumbnails.
 
 **Runs on:** GNOME 45 to 50. That covers Ubuntu 24.04 LTS and later, Debian 13 and later, Fedora 39 and later, and other distributions with a recent GNOME. Wayland and X11 both work.
 
@@ -9,20 +9,22 @@ Lull's animated wallpapers on Linux, as a GNOME Shell extension. It has the same
 On the Linux machine:
 
 ```sh
-git clone https://github.com/krisnemeth/lull-gnome.git
-cd lull-gnome
+git clone https://github.com/krisnemeth/duskbloom-gnome.git
+cd duskbloom-gnome
 ./install.sh
 ```
 
 GNOME only picks up a new extension at sign-in, so on a first install, log out and back in, then run:
 
 ```sh
-gnome-extensions enable lull@krisnemeth.github.io
+gnome-extensions enable duskbloom@krisnemeth.github.io
 ```
 
-Lull's icon appears in the top bar. To remove Lull, run `gnome-extensions uninstall lull@krisnemeth.github.io`.
+Duskbloom's icon appears in the top bar. To remove Duskbloom, run `gnome-extensions uninstall duskbloom@krisnemeth.github.io`.
 
-**Updating:** when there's a new release, it's at the top of Lull's menu. Choose it to download and install it, then **Log Out to Update**: GNOME runs the new version when you sign back in. (Versions before 1.1.0 can't update themselves: run `git pull && ./install.sh` in the `lull-gnome` folder once.)
+**Updating:** when there's a new release, it's at the top of Duskbloom's menu. Choose it to download and install it, then **Log Out to Update**: GNOME runs the new version when you sign back in. (Versions before 1.1.0 can't update themselves: run `git clone` and `./install.sh` as above once.)
+
+**From Lull:** Lull 1.1.0 and later update to Duskbloom from the menu like any other release, then **Log Out to Update**. When you sign back in, Lull hands over to Duskbloom, with your settings, and removes itself. Installing Duskbloom with `./install.sh` does the same.
 
 ## Using it
 
@@ -36,7 +38,7 @@ The top-bar menu has:
 
 **Settings…** also has **Custom Palettes**. Each is three colours: the light end, a mid-tone and the dark end.
 
-Lull stops drawing a display while a window covers all of it. It stops completely while paused, or on battery power if you've asked it to.
+Duskbloom stops drawing a display while a window covers all of it. It stops completely while paused, or on battery power if you've asked it to.
 
 ## Differences from the Mac app
 
@@ -45,12 +47,12 @@ Lull stops drawing a display while a window covers all of it. It stops completel
 
 ## Development
 
-The extension is the `lull@krisnemeth.github.io` folder:
+The extension is the `duskbloom@krisnemeth.github.io` folder:
 
 | File | What it does |
 |---|---|
-| `extension.js` | Turns Lull on and off |
-| `wallpaper.js` | Puts Lull behind the desktop and decides when it draws |
+| `extension.js` | Turns Duskbloom on and off |
+| `wallpaper.js` | Puts Duskbloom behind the desktop and decides when it draws |
 | `effects.js` | The shader effect for each style |
 | `engine.js` | The clock, palette blends and per-monitor shader values |
 | `presets.js` | Styles, palettes and colour maths |
@@ -58,6 +60,7 @@ The extension is the `lull@krisnemeth.github.io` folder:
 | `updater.js` | Finds, downloads and installs new releases |
 | `release.js` | Reads GitHub's release details and compares versions |
 | `prefs.js` | The Settings window |
+| `../bridge/extension.js` | Moves Lull, as Duskbloom was called, to Duskbloom (`make zip` packs it) |
 | `shaders/` | The GLSL for each style |
 
 `engine.js` and `presets.js` don't depend on GNOME, so you can work on them anywhere:
@@ -75,8 +78,8 @@ To read the extension's errors, run `journalctl -f -o cat /usr/bin/gnome-shell`.
 
 ## Credits
 
-The style names and ideas follow Lull for macOS, which was inspired by [React Bits](https://reactbits.dev/backgrounds) by David Haz. The shaders here are written from scratch. The hash function comes from "Hash without Sine" by Dave Hoskins, which is MIT-licensed.
+The style names and ideas follow Duskbloom for macOS, which was inspired by [React Bits](https://reactbits.dev/backgrounds) by David Haz. The shaders here are written from scratch. The hash function comes from "Hash without Sine" by Dave Hoskins, which is MIT-licensed.
 
 ## Licence
 
-Lull for GNOME is free software under the [GNU General Public License, version 2 or later](LICENSE).
+Duskbloom for GNOME is free software under the [GNU General Public License, version 2 or later](LICENSE).

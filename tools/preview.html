@@ -2,7 +2,7 @@
 <html>
 <head>
 <meta charset="utf-8">
-<title>Lull for GNOME · shader preview</title>
+<title>Duskbloom for GNOME · shader preview</title>
 <style>
   body { margin: 0; padding: 24px; background: #111; color: #ddd; font: 13px/1.4 system-ui, sans-serif; }
   .controls { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-bottom: 16px; }
@@ -29,10 +29,10 @@
 </div>
 <div class="grid" id="grid"></div>
 <script type="module">
-import {STYLES, PRESETS, resolveStyle, resolvePreset, paletteRgb} from '../lull@krisnemeth.github.io/presets.js';
-import {Engine, placements} from '../lull@krisnemeth.github.io/engine.js';
+import {STYLES, PRESETS, resolveStyle, resolvePreset, paletteRgb} from '../duskbloom@krisnemeth.github.io/presets.js';
+import {Engine, placements} from '../duskbloom@krisnemeth.github.io/engine.js';
 
-const ROOT = '../lull@krisnemeth.github.io/shaders/';
+const ROOT = '../duskbloom@krisnemeth.github.io/shaders/';
 const params = new URLSearchParams(location.search);
 const frozen = params.has('t') ? Number(params.get('t')) : null;
 const W = Number(params.get('w') ?? 480), H = Number(params.get('h') ?? 300);
@@ -44,12 +44,12 @@ for (const s of STYLES)
 
 // What extension.js hands Cogl: the declarations, then the snippet body.
 const SNIPPET = `
-  vec2 lull_st = cogl_tex_coord_in[0].st;
-  vec2 lull_frag = vec2(lull_st.x, 1.0 - lull_st.y) * lull_size + lull_offset;
-  vec2 lull_px = lull_st * lull_size * lull_scale;
-  cogl_color_out = vec4(lull_main(lull_frag, lull_px), 1.0);
+  vec2 duskbloom_st = cogl_tex_coord_in[0].st;
+  vec2 duskbloom_frag = vec2(duskbloom_st.x, 1.0 - duskbloom_st.y) * duskbloom_size + duskbloom_offset;
+  vec2 duskbloom_px = duskbloom_st * duskbloom_size * duskbloom_scale;
+  cogl_color_out = vec4(duskbloom_main(duskbloom_frag, duskbloom_px), 1.0);
 `;
-const r = await fetch('../lull@krisnemeth.github.io/effects.js');
+const r = await fetch('../duskbloom@krisnemeth.github.io/effects.js');
 const effectsJs = r.ok ? await r.text() : '';
 const match = effectsJs.match(/const SNIPPET = `([\s\S]*?)`;/);
 const snippet = match ? match[1] : SNIPPET;
@@ -58,11 +58,11 @@ const VERT = `attribute vec2 pos; varying vec2 v_st;
   void main() { v_st = vec2(pos.x * 0.5 + 0.5, 0.5 - pos.y * 0.5); gl_Position = vec4(pos, 0.0, 1.0); }`;
 const frag = shader => `precision highp float;
   varying vec2 v_st;
-  #define cogl_tex_coord_in lull_tex
+  #define cogl_tex_coord_in duskbloom_tex
   ${common}
   ${sources[shader]}
   void main() {
-    vec2 lull_tex[1]; lull_tex[0] = v_st;
+    vec2 duskbloom_tex[1]; duskbloom_tex[0] = v_st;
     vec4 cogl_color_out;
     ${snippet}
     gl_FragColor = cogl_color_out;

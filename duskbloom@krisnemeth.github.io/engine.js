@@ -114,17 +114,17 @@ export class Engine {
         }
 
         return {
-            lull_canvas: placement.canvas,
-            lull_offset: placement.offset,
-            lull_size: placement.size,
-            lull_scale: [placement.scale],
-            lull_time: [PING_PONG - Math.abs(PING_PONG - seconds)],
-            lull_seed: [(seed * 7919) % 10007],
-            lull_grain: [this.style === 'grainient' ? 0.1 : 0],
-            lull_c1: colors[0],
-            lull_c2: colors[1],
-            lull_c3: colors[2],
-            lull_bg: dark,
+            duskbloom_canvas: placement.canvas,
+            duskbloom_offset: placement.offset,
+            duskbloom_size: placement.size,
+            duskbloom_scale: [placement.scale],
+            duskbloom_time: [PING_PONG - Math.abs(PING_PONG - seconds)],
+            duskbloom_seed: [(seed * 7919) % 10007],
+            duskbloom_grain: [this.style === 'grainient' ? 0.1 : 0],
+            duskbloom_c1: colors[0],
+            duskbloom_c2: colors[1],
+            duskbloom_c3: colors[2],
+            duskbloom_bg: dark,
         };
     }
 }

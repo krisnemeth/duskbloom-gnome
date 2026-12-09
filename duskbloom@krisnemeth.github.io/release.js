@@ -1,9 +1,9 @@
 // What the updater needs to know about GitHub releases. Plain JavaScript,
 // so it can be tested outside GNOME.
 
-export const RELEASES_API = 'https://api.github.com/repos/krisnemeth/lull-gnome/releases/latest';
-export const RELEASES_PAGE = 'https://github.com/krisnemeth/lull-gnome/releases/latest';
-export const ZIP_NAME = 'lull@krisnemeth.github.io.shell-extension.zip';
+export const RELEASES_API = 'https://api.github.com/repos/krisnemeth/duskbloom-gnome/releases/latest';
+export const RELEASES_PAGE = 'https://github.com/krisnemeth/duskbloom-gnome/releases/latest';
+export const ZIP_NAME = 'duskbloom@krisnemeth.github.io.shell-extension.zip';
 
 /** The version and zip URL of GitHub's latest-release JSON, or null if
  * it isn't one or has no zip. */

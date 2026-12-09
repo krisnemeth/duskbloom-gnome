@@ -1,5 +1,5 @@
-// Keeps Lull up to date from its GitHub releases. It looks for a newer
-// release soon after Lull starts and every few hours after; the menu then
+// Keeps Duskbloom up to date from its GitHub releases. It looks for a newer
+// release soon after Duskbloom starts and every few hours after; the menu then
 // offers it. Choosing it downloads the release's zip and installs it with
 // gnome-extensions. GNOME only loads new extension code when you sign in,
 // so the last step is "Log Out to Update".
@@ -15,7 +15,7 @@ Gio._promisify(Soup.Session.prototype, 'send_async');
 Gio._promisify(Gio.InputStream.prototype, 'read_bytes_async');
 Gio._promisify(Gio.Subprocess.prototype, 'wait_check_async');
 
-const FIRST_CHECK = 10; // seconds after Lull starts
+const FIRST_CHECK = 10; // seconds after Duskbloom starts
 const CHECK_EVERY = 6 * 60 * 60;
 
 export class Updater {
@@ -24,7 +24,7 @@ export class Updater {
         this._uuid = extension.uuid;
         this._running = extension.metadata['version-name'] ?? '0';
         this._onChange = onChange;
-        this._session = new Soup.Session({user_agent: 'Lull-for-GNOME', timeout: 60});
+        this._session = new Soup.Session({user_agent: 'Duskbloom-for-GNOME', timeout: 60});
         this._cancellable = new Gio.Cancellable();
         /** {kind: 'idle' | 'available' | 'downloading' | 'failed' | 'ready', version, zip, percent} */
         this.state = {kind: 'idle'};
@@ -44,7 +44,7 @@ export class Updater {
         this._onChange?.();
     }
 
-    /** Where gnome-extensions installs Lull for this user. */
+    /** Where gnome-extensions installs Duskbloom for this user. */
     get _installDir() {
         return GLib.build_filenamev([GLib.get_user_data_dir(), 'gnome-shell', 'extensions', this._uuid]);
     }
@@ -67,12 +67,14 @@ export class Updater {
             const message = Soup.Message.new('GET', RELEASES_API);
             message.request_headers.append('Accept', 'application/vnd.github+json');
             const bytes = await this._session.send_and_read_async(message, GLib.PRIORITY_DEFAULT, this._cancellable);
-            if (message.status_code !== Soup.Status.OK)
+            if (message.status_code !== Soup.Status.OK) {
+                console.warn(`Duskbloom: checking for updates returned ${message.status_code}`);
                 return;
+            }
             release = parseRelease(new TextDecoder().decode(bytes.get_data()));
         } catch (e) {
             if (!e.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
-                console.debug(`Lull: couldn't check for updates: ${e.message}`);
+                console.warn(`Duskbloom: couldn't check for updates: ${e.message}`);
             return;
         }
         if (!release || !isNewer(release.version, this._running))
@@ -110,14 +112,14 @@ export class Updater {
         } catch (e) {
             if (e.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
                 return;
-            console.warn(`Lull: update failed: ${e.message}`);
+            console.warn(`Duskbloom: update failed: ${e.message}`);
             this._set({kind: 'failed', version, zip});
         }
     }
 
-    /** Saves `url` in Lull's cache folder, reporting whole percents. */
+    /** Saves `url` in Duskbloom's cache folder, reporting whole percents. */
     async _fetch(url, progress) {
-        const folder = GLib.build_filenamev([GLib.get_user_cache_dir(), 'lull-gnome']);
+        const folder = GLib.build_filenamev([GLib.get_user_cache_dir(), 'duskbloom-gnome']);
         GLib.mkdir_with_parents(folder, 0o755);
         const path = GLib.build_filenamev([folder, 'update.zip']);
 
@@ -162,7 +164,7 @@ export class Updater {
     /** The menu line for the current state, or null when there's none. */
     get label() {
         switch (this.state.kind) {
-        case 'available': return `Update to Lull ${this.state.version}`;
+        case 'available': return `Update to Duskbloom ${this.state.version}`;
         case 'downloading': return `Downloading Update… ${this.state.percent}%`;
         case 'failed': return 'Download Failed: Try Again';
         case 'ready': return 'Log Out to Update';

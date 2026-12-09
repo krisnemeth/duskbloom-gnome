@@ -8,13 +8,13 @@ import Shell from 'gi://Shell';
 
 // The body of the fragment snippet. It maps the actor's texture
 // coordinates to the pattern's canvas (y up) and to device pixels, then
-// calls the style's lull_main(). tools/preview.html reads this string, so
+// calls the style's duskbloom_main(). tools/preview.html reads this string, so
 // the browser preview runs exactly what GNOME does.
 const SNIPPET = `
-  vec2 lull_st = cogl_tex_coord_in[0].st;
-  vec2 lull_frag = vec2(lull_st.x, 1.0 - lull_st.y) * lull_size + lull_offset;
-  vec2 lull_px = lull_st * lull_size * lull_scale;
-  cogl_color_out = vec4(lull_main(lull_frag, lull_px), 1.0);
+  vec2 duskbloom_st = cogl_tex_coord_in[0].st;
+  vec2 duskbloom_frag = vec2(duskbloom_st.x, 1.0 - duskbloom_st.y) * duskbloom_size + duskbloom_offset;
+  vec2 duskbloom_px = duskbloom_st * duskbloom_size * duskbloom_scale;
+  cogl_color_out = vec4(duskbloom_main(duskbloom_frag, duskbloom_px), 1.0);
 `;
 
 // GNOME 48 moved the hook enum from Cogl to Shell.
@@ -37,7 +37,7 @@ export function effectClass(dir, shader) {
 
     const declarations = `${readShader(dir, 'common')}\n${readShader(dir, shader)}`;
     klass = GObject.registerClass({
-        GTypeName: `LullEffect_${shader.replace(/\W/g, '_')}`,
+        GTypeName: `DuskbloomEffect_${shader.replace(/\W/g, '_')}`,
     }, class extends Shell.GLSLEffect {
         vfunc_build_pipeline() {
             this.add_glsl_snippet(FRAGMENT_HOOK, declarations, SNIPPET, false);

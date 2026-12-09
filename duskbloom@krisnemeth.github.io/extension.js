@@ -1,5 +1,5 @@
-// Lull for GNOME: animated wallpapers, from Lull for macOS.
-// https://github.com/krisnemeth/lull-gnome
+// Duskbloom for GNOME: animated wallpapers, from Duskbloom for macOS.
+// https://github.com/krisnemeth/duskbloom-gnome
 
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
@@ -8,7 +8,7 @@ import {Indicator} from './indicator.js';
 import {Updater} from './updater.js';
 import {Wallpaper} from './wallpaper.js';
 
-export default class LullExtension extends Extension {
+export default class DuskbloomExtension extends Extension {
     enable() {
         this._wallpaper = new Wallpaper(this.dir, this.getSettings());
         this._updater = new Updater(this, () => this._indicator?.showUpdate());

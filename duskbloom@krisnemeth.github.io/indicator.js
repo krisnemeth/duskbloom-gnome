@@ -1,4 +1,4 @@
-// Lull's menu in the top bar, the counterpart of the Mac app's menu-bar
+// Duskbloom's menu in the top bar, the counterpart of the Mac app's menu-bar
 // menu. It's rebuilt each time it opens, so it always shows the current
 // settings, including palettes added in Settings.
 
@@ -12,16 +12,16 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {FRAME_RATES, PATTERN_MODES, PRESETS, SPEEDS, STYLES, parseCustom, resolvePreset} from './presets.js';
 
 export const Indicator = GObject.registerClass(
-class LullIndicator extends PanelMenu.Button {
+class DuskbloomIndicator extends PanelMenu.Button {
     _init(extension, wallpaper, updater) {
-        super._init(0.5, 'Lull');
+        super._init(0.5, 'Duskbloom');
         this._extension = extension;
         this._settings = extension.getSettings();
         this._wallpaper = wallpaper;
         this._updater = updater;
 
         this.add_child(new St.Icon({
-            gicon: Gio.icon_new_for_string(extension.dir.get_child('icons').get_child('lull-symbolic.svg').get_path()),
+            gicon: Gio.icon_new_for_string(extension.dir.get_child('icons').get_child('duskbloom-symbolic.svg').get_path()),
             style_class: 'system-status-icon',
         }));
 
@@ -41,7 +41,7 @@ class LullIndicator extends PanelMenu.Button {
         if (this._updater.label) {
             const item = new PopupMenu.PopupMenuItem('');
             item.label.x_expand = true;
-            item.add_child(new St.Label({text: '1', style_class: 'lull-badge', y_align: Clutter.ActorAlign.CENTER}));
+            item.add_child(new St.Label({text: '1', style_class: 'duskbloom-badge', y_align: Clutter.ActorAlign.CENTER}));
             item.connect('activate', () => this._updater.action?.());
             this._updateItem = item;
             this.showUpdate();
@@ -68,7 +68,7 @@ class LullIndicator extends PanelMenu.Button {
         const reason = this._wallpaper.pauseReason;
         if (reason) {
             const item = new PopupMenu.PopupMenuItem(reason, {reactive: false});
-            item.label.add_style_class_name('lull-dim');
+            item.label.add_style_class_name('duskbloom-dim');
             this.menu.addMenuItem(item);
         }
         const paused = settings.get_boolean('paused');
@@ -120,7 +120,7 @@ class LullIndicator extends PanelMenu.Button {
         item.label.x_expand = true;
         // Dark to light, as on the Mac. St doesn't clip children to a
         // rounded parent, so the end pieces round their own corners.
-        const swatch = new St.BoxLayout({style_class: 'lull-swatch'});
+        const swatch = new St.BoxLayout({style_class: 'duskbloom-swatch'});
         const corners = ['4px 0 0 4px', '0', '0 4px 4px 0'];
         [...preset.colors].reverse().forEach((color, i) => swatch.add_child(new St.Widget({
             style: `background-color: ${color}; border-radius: ${corners[i]};`,

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
-  <!-- Lull's menu-bar icon: a squircle outline with a soft glow inside. -->
+  <!-- Duskbloom's menu-bar icon: a squircle outline with a soft glow inside. -->
   <path fill="#2e3436" fill-rule="evenodd" d="M8 1.4c4.6 0 6.6 2 6.6 6.6s-2 6.6-6.6 6.6S1.4 12.6 1.4 8 3.4 1.4 8 1.4zm0 1.2C4.3 2.6 2.6 4.3 2.6 8s1.7 5.4 5.4 5.4 5.4-1.7 5.4-5.4S11.7 2.6 8 2.6z"/>
   <circle cx="8" cy="8.6" r="3.6" fill="#2e3436" opacity="0.35"/>
   <circle cx="8" cy="8.6" r="2.2" fill="#2e3436" opacity="0.7"/>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <schemalist>
-  <schema id="org.gnome.shell.extensions.lull" path="/org/gnome/shell/extensions/lull/">
+  <schema id="org.gnome.shell.extensions.duskbloom" path="/org/gnome/shell/extensions/duskbloom/">
     <key name="style" type="s">
       <default>'grainient'</default>
       <summary>Style</summary>

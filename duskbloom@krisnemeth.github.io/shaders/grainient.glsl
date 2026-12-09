@@ -4,12 +4,12 @@
 
 // Two octaves only: big, smooth shapes.
 float g_soft(vec2 p) {
-    return lull_noise(p) * 0.72 + lull_noise(p * 2.03 + vec2(3.1, 7.7)) * 0.28;
+    return duskbloom_noise(p) * 0.72 + duskbloom_noise(p * 2.03 + vec2(3.1, 7.7)) * 0.28;
 }
 
-vec3 lull_main(vec2 frag, vec2 px) {
-    vec2 p = lull_centred(frag) * 1.1;
-    float t = lull_time * 0.07;
+vec3 duskbloom_main(vec2 frag, vec2 px) {
+    vec2 p = duskbloom_centred(frag) * 1.1;
+    float t = duskbloom_time * 0.07;
 
     // The warp: two fields flowing in different directions push the
     // plane about before the colour field is read from it.
@@ -19,9 +19,9 @@ vec3 lull_main(vec2 frag, vec2 px) {
     float field = g_soft(p * 1.2 + 1.6 * warp + vec2(t * 0.3, -t * 0.2));
 
     // Peaks light, hollows dark, with the mid-tone between.
-    vec3 col = lull_ramp(1.0 - lull_smoothstep(0.15, 0.85, field));
+    vec3 col = duskbloom_ramp(1.0 - duskbloom_smoothstep(0.15, 0.85, field));
 
     // Film grain, fixed to the screen's pixels.
-    col += (lull_hash(floor(px) + lull_seed * 0.37) - 0.5) * lull_grain;
-    return col + lull_dither(px);
+    col += (duskbloom_hash(floor(px) + duskbloom_seed * 0.37) - 0.5) * duskbloom_grain;
+    return col + duskbloom_dither(px);
 }
